@@ -1,10 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lost & Found | School Portal</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
@@ -24,7 +24,6 @@ body{
 }
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
 .app{display:flex;min-height:100vh}
 .sidebar{
   width:240px;background:#0d1423;padding:25px 18px;
@@ -74,10 +73,14 @@ button.secondary{
   background:#182237;color:white;border:1px solid var(--border);
   border-radius:9px;padding:12px 18px;
 }
+button:disabled{opacity:.5;cursor:not-allowed}
+
+/* AUTH DESIGN */
 .auth-box{max-width:440px;width:100%;margin:auto}
 .auth-tabs{
   display:grid;grid-template-columns:1fr 1fr;gap:8px;
-  padding:5px;background:#0b1220;border-radius:11px;margin:18px 0;
+  padding:5px;background:#0b1220;border-radius:11px;
+  margin:18px 0;
 }
 .auth-tab{
   padding:11px;border:0;border-radius:8px;
@@ -94,10 +97,8 @@ button.secondary{
 .auth-submit{width:100%;margin-top:5px}
 .message{font-size:12px;min-height:18px;line-height:1.7}
 .auth-divider{height:1px;background:var(--border);margin:5px 0}
-.stats{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:15px;margin:25px 0 35px;
-}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:25px 0 35px}
 .stat{padding:18px}
 .stat span,.stat small{display:block;color:var(--muted);font-size:12px}
 .stat strong{display:block;font-size:30px;margin:8px 0}
@@ -105,14 +106,9 @@ button.secondary{
 .panel{padding:22px;margin-bottom:25px}
 form{display:grid;gap:10px}
 label{font-size:12px;color:#bac7db}
-.grid{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:17px;
-}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
 .card{overflow:hidden}
-.card img,.placeholder{
-  width:100%;height:160px;object-fit:cover;
-}
+.card img,.placeholder{width:100%;height:160px;object-fit:cover}
 .placeholder{
   display:grid;place-items:center;font-size:40px;
   background:linear-gradient(135deg,#1b2941,#282044);
@@ -130,29 +126,22 @@ label{font-size:12px;color:#bac7db}
 .hidden{display:none!important}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:40px 0}
 .filters{display:grid;grid-template-columns:1fr 180px;gap:10px}
-.found-button{
-  width:100%;margin-top:13px;background:#15803d!important;
-}
-.found-button:hover{background:#166534!important}
-.owner-label{
-  display:block;font-size:11px;color:#a78bfa;margin-top:10px;
-}
 @media(max-width:850px){
-  .sidebar{display:none}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sidebar{display:none}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:600px){
-  .main{padding:22px 15px}
-  .auth{grid-template-columns:1fr;padding:20px}
-  .grid{grid-template-columns:1fr}
-  .stats{gap:8px}
-  .stat{padding:12px}
-  .stat strong{font-size:23px}
-  .stat span{font-size:10px}
-  h1{font-size:22px}
-  .toolbar{align-items:flex-end}
-  .toolbar h2{font-size:17px}
-  .filters{grid-template-columns:1fr}
+ .main{padding:22px 15px}
+ .auth{grid-template-columns:1fr;padding:20px}
+ .grid{grid-template-columns:1fr}
+ .stats{gap:8px}
+ .stat{padding:12px}
+ .stat strong{font-size:23px}
+ .stat span{font-size:10px}
+ h1{font-size:22px}
+ .toolbar{align-items:flex-end}
+ .toolbar h2{font-size:17px}
+ .filters{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -188,7 +177,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:40px 0}
   </div>
 </header>
 
+<!-- AUTHENTICATION -->
 <section id="authPanel" class="auth">
+
   <div>
     <div class="eyebrow">WELCOME TO SCHOOL PORTAL</div>
     <h2>ยินดีต้อนรับ 👋</h2>
@@ -200,39 +191,66 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:40px 0}
   </div>
 
   <div class="auth-box">
+
     <div class="auth-tabs">
-      <button type="button" id="signupTab" class="auth-tab active">สมัครสมาชิก</button>
-      <button type="button" id="loginTab" class="auth-tab">เข้าสู่ระบบ</button>
+      <button type="button" id="signupTab" class="auth-tab active">
+        สมัครสมาชิก
+      </button>
+      <button type="button" id="loginTab" class="auth-tab">
+        เข้าสู่ระบบ
+      </button>
     </div>
 
     <div id="signupContent">
       <h2 class="auth-title">สร้างบัญชีใหม่</h2>
-      <p class="auth-description">ยังไม่เคยใช้งานใช่ไหม? กรอกข้อมูลด้านล่างเพื่อสมัครสมาชิก</p>
+      <p class="auth-description">
+        ยังไม่เคยใช้งานใช่ไหม? กรอกข้อมูลด้านล่างเพื่อสมัครสมาชิก
+      </p>
     </div>
 
     <div id="loginContent" class="hidden">
       <h2 class="auth-title">เข้าสู่ระบบ</h2>
-      <p class="auth-description">มีบัญชีอยู่แล้ว? กรอกอีเมลและรหัสผ่านเพื่อเข้าใช้งาน</p>
+      <p class="auth-description">
+        มีบัญชีอยู่แล้ว? กรอกอีเมลและรหัสผ่านเพื่อเข้าใช้งาน
+      </p>
     </div>
 
     <div class="fields">
       <label class="auth-label" for="email">อีเมล</label>
-      <input id="email" type="email" placeholder="กรอกอีเมลของคุณ" autocomplete="email">
+      <input id="email" type="email"
+        placeholder="กรอกอีเมลของคุณ"
+        autocomplete="email">
 
       <label class="auth-label" for="password">รหัสผ่าน</label>
-      <input id="password" type="password" placeholder="อย่างน้อย 6 ตัวอักษร" autocomplete="new-password">
+      <input id="password" type="password"
+        placeholder="อย่างน้อย 6 ตัวอักษร"
+        autocomplete="new-password">
 
       <div id="confirmPasswordArea">
-        <label class="auth-label" for="confirmPassword">ยืนยันรหัสผ่าน</label>
-        <input id="confirmPassword" type="password" placeholder="กรอกรหัสผ่านอีกครั้ง" autocomplete="new-password">
-        <div class="auth-hint">รหัสผ่านทั้งสองช่องต้องตรงกัน</div>
+        <label class="auth-label" for="confirmPassword">
+          ยืนยันรหัสผ่าน
+        </label>
+        <input id="confirmPassword" type="password"
+          placeholder="กรอกรหัสผ่านอีกครั้ง"
+          autocomplete="new-password">
+        <div class="auth-hint">
+          รหัสผ่านทั้งสองช่องต้องตรงกัน
+        </div>
       </div>
 
       <div class="auth-divider"></div>
-      <button id="authSubmitBtn" class="primary auth-submit">สมัครสมาชิก</button>
+
+      <button id="authSubmitBtn" class="primary auth-submit">
+        สมัครสมาชิก
+      </button>
+
       <div id="authMessage" class="message"></div>
-      <div class="auth-hint" id="authHint">เมื่อสมัครสมาชิกแล้ว อาจต้องยืนยันอีเมลก่อนเข้าใช้งาน</div>
+
+      <div class="auth-hint" id="authHint">
+        เมื่อสมัครสมาชิกแล้ว อาจต้องยืนยันอีเมลก่อนเข้าใช้งาน
+      </div>
     </div>
+
   </div>
 </section>
 
@@ -297,7 +315,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:40px 0}
     <label>รูปภาพ (ไม่บังคับ)</label>
     <input id="itemImage" type="file" accept="image/*">
 
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <div style="display:flex;gap:10px">
       <button type="submit" class="primary" id="submitBtn">เผยแพร่ประกาศ</button>
       <button type="button" class="secondary" id="cancelBtn">ยกเลิก</button>
     </div>
@@ -323,5 +341,370 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:40px 0}
 </section>
 
 <footer>Lost & Found School Portal © 2026</footer>
+
 </main>
 </div>
+
+<script>
+// ====================================
+// SUPABASE CONFIGURATION
+// ====================================
+const SUPABASE_URL = "https://eczeznuovpoldzmecali.supabase.co";
+const SUPABASE_KEY = "sb_publishable_PcVEObT6NieekZMiFMx6NQ_OYw9x2IE";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let allItems = [];
+let authMode = "signup";
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value = "") {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#039;"
+  })[char]);
+}
+
+function message(id,text,error=false) {
+  $(id).textContent = text;
+  $(id).style.color = error ? "#fca5a5" : "#86efac";
+}
+
+function updateAuth(user) {
+  currentUser = user;
+  $("authPanel").classList.toggle("hidden",!!user);
+  $("logoutBtn").classList.toggle("hidden",!user);
+  $("userEmail").textContent = user ? user.email : "ยังไม่ได้เข้าสู่ระบบ";
+  $("showFormBtn").disabled = !user;
+}
+
+// สลับหน้าสมัครสมาชิก / เข้าสู่ระบบ
+function setAuthMode(mode) {
+  authMode = mode;
+
+  const isSignup = mode === "signup";
+
+  $("signupTab").classList.toggle("active",isSignup);
+  $("loginTab").classList.toggle("active",!isSignup);
+
+  $("signupContent").classList.toggle("hidden",!isSignup);
+  $("loginContent").classList.toggle("hidden",isSignup);
+
+  $("confirmPasswordArea").classList.toggle("hidden",!isSignup);
+
+  $("authSubmitBtn").textContent =
+    isSignup ? "สมัครสมาชิก" : "เข้าสู่ระบบ";
+
+  $("authHint").textContent = isSignup
+    ? "เมื่อสมัครสมาชิกแล้ว อาจต้องยืนยันอีเมลก่อนเข้าใช้งาน"
+    : "หากยังไม่มีบัญชี กรุณากดสมัครสมาชิกก่อน";
+
+  message("authMessage","");
+}
+
+$("signupTab").addEventListener("click",()=>{
+  setAuthMode("signup");
+});
+
+$("loginTab").addEventListener("click",()=>{
+  setAuthMode("login");
+});
+
+// ====================================
+// LOAD ITEMS
+// ====================================
+async function loadItems() {
+  $("itemsGrid").innerHTML = '<div class="empty">กำลังโหลด...</div>';
+
+  const {data,error} = await db
+    .from("lost_items")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error) {
+    console.error(error);
+    $("itemsGrid").innerHTML =
+      '<div class="empty">โหลดข้อมูลไม่สำเร็จ: '+escapeHTML(error.message)+'</div>';
+    return;
+  }
+
+  allItems = data || [];
+
+  $("totalCount").textContent = allItems.length;
+  $("lostCount").textContent =
+    allItems.filter(x=>x.item_status==="lost").length;
+  $("foundCount").textContent =
+    allItems.filter(x=>x.item_status==="found").length;
+
+  renderItems();
+}
+
+function renderItems() {
+  const keyword = $("searchInput").value.toLowerCase().trim();
+  const filter = $("filterSelect").value;
+
+  const list = allItems.filter(item => {
+    const content = [
+      item.item_name,item.location,item.description,item.category
+    ].join(" ").toLowerCase();
+
+    return content.includes(keyword) &&
+      (filter==="all" || item.item_status===filter);
+  });
+
+  if(!list.length) {
+    $("itemsGrid").innerHTML =
+      '<div class="empty">🔎 ไม่พบประกาศที่ค้นหา</div>';
+    return;
+  }
+
+  $("itemsGrid").innerHTML = list.map(item => {
+    const isFound = item.item_status==="found";
+    const date = item.created_at
+      ? new Date(item.created_at).toLocaleDateString("th-TH")
+      : "";
+
+    const image = item.image_url
+      ? `<img src="${escapeHTML(item.image_url)}" alt="รูปสิ่งของ">`
+      : '<div class="placeholder">📦</div>';
+
+    return `
+      <article class="card">
+        ${image}
+        <div class="info">
+          <span class="tag ${isFound?"found":"lost"}">
+            ${isFound?"พบของแล้ว":"กำลังตามหา"}
+          </span>
+          <h3>${escapeHTML(item.item_name)}</h3>
+          <p>หมวดหมู่: ${escapeHTML(item.category||"อื่น ๆ")}</p>
+          <p>📍 ${escapeHTML(item.location||"ไม่ระบุ")}</p>
+          <p>${escapeHTML(item.description||"ไม่มีรายละเอียด")}</p>
+          <p>☎ ${escapeHTML(item.contact||"ไม่ระบุช่องทางติดต่อ")}</p>
+          <small style="color:#8995aa">วันที่ ${date}</small>
+        </div>
+      </article>`;
+  }).join("");
+}
+
+// ====================================
+// SIGN UP / LOGIN
+// ====================================
+$("authSubmitBtn").addEventListener("click",async()=>{
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  const confirmPassword = $("confirmPassword").value;
+
+  if(!email || !email.includes("@")) {
+    message("authMessage","กรุณากรอกอีเมลให้ถูกต้อง",true);
+    return;
+  }
+
+  if(!password || password.length < 6) {
+    message("authMessage","รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร",true);
+    return;
+  }
+
+  if(authMode === "signup" && password !== confirmPassword) {
+    message("authMessage","รหัสผ่านทั้งสองช่องไม่ตรงกัน",true);
+    return;
+  }
+
+  const button = $("authSubmitBtn");
+  button.disabled = true;
+  button.textContent = "กำลังดำเนินการ...";
+
+  try {
+    if(authMode === "signup") {
+
+      const {data,error} = await db.auth.signUp({
+        email:email,
+        password:password
+      });
+
+      if(error) throw error;
+
+      if(data.session) {
+        message("authMessage","สมัครสมาชิกสำเร็จ! กำลังเข้าสู่ระบบ");
+      } else {
+        message(
+          "authMessage",
+          "สมัครสำเร็จแล้ว! กรุณาตรวจสอบอีเมลและกดยืนยันบัญชีก่อนเข้าสู่ระบบ"
+        );
+      }
+
+    } else {
+
+      const {error} = await db.auth.signInWithPassword({
+        email:email,
+        password:password
+      });
+
+      if(error) throw error;
+
+      message("authMessage","เข้าสู่ระบบสำเร็จ!");
+    }
+
+  } catch(error) {
+    console.error(error);
+
+    let errorText = error.message || "เกิดข้อผิดพลาด กรุณาลองใหม่";
+
+    if(errorText.includes("Invalid login credentials")) {
+      errorText = "อีเมลหรือรหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง";
+    } else if(errorText.includes("User already registered")) {
+      errorText = "อีเมลนี้มีบัญชีอยู่แล้ว กรุณาเข้าสู่ระบบ";
+    } else if(errorText.includes("Password should be")) {
+      errorText = "รหัสผ่านไม่ผ่านเงื่อนไข กรุณาลองใหม่";
+    } else if(errorText.includes("Email not confirmed")) {
+      errorText = "กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ";
+    }
+
+    message("authMessage",errorText,true);
+
+  } finally {
+    button.disabled = false;
+    button.textContent =
+      authMode === "signup" ? "สมัครสมาชิก" : "เข้าสู่ระบบ";
+  }
+});
+
+// ====================================
+// LOGOUT
+// ====================================
+$("logoutBtn").addEventListener("click",async()=>{
+  const {error}=await db.auth.signOut();
+  if(error) alert(error.message);
+});
+
+// ====================================
+// REPORT FORM
+// ====================================
+$("showFormBtn").addEventListener("click",()=>{
+  if(!currentUser) {
+    alert("กรุณาเข้าสู่ระบบก่อน");
+    return;
+  }
+
+  $("reportPanel").classList.remove("hidden");
+  $("reportPanel").scrollIntoView({behavior:"smooth"});
+});
+
+$("cancelBtn").addEventListener("click",()=>{
+  $("reportPanel").classList.add("hidden");
+});
+
+// ส่งประกาศ
+$("reportForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+
+  if(!currentUser) {
+    message("formMessage","กรุณาเข้าสู่ระบบก่อน",true);
+    return;
+  }
+
+  const button=$("submitBtn");
+  button.disabled=true;
+  button.textContent="กำลังบันทึก...";
+
+  try {
+    let imageURL=null;
+    const file=$("itemImage").files[0];
+
+    if(file) {
+      if(!file.type.startsWith("image/"))
+        throw new Error("กรุณาเลือกไฟล์รูปภาพ");
+
+      if(file.size>5*1024*1024)
+        throw new Error("รูปภาพต้องมีขนาดไม่เกิน 5 MB");
+
+      const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+      const path=`${currentUser.id}/${Date.now()}-${safeName}`;
+
+      const {error:uploadError}=await db.storage
+        .from("lost-images")
+        .upload(path,file);
+
+      if(uploadError) throw uploadError;
+
+      const {data}=db.storage.from("lost-images").getPublicUrl(path);
+      imageURL=data.publicUrl;
+    }
+
+    const record={
+      user_id:currentUser.id,
+      item_name:$("itemName").value.trim(),
+      item_status:$("itemStatus").value,
+      category:$("category").value,
+      location:$("itemLocation").value.trim(),
+      description:$("itemDescription").value.trim(),
+      contact:$("contact").value.trim(),
+      image_url:imageURL
+    };
+
+    const {error}=await db.from("lost_items").insert(record);
+
+    if(error) throw error;
+
+    message("formMessage","เผยแพร่ประกาศสำเร็จ!");
+    $("reportForm").reset();
+
+    await loadItems();
+
+    setTimeout(()=>{
+      $("reportPanel").classList.add("hidden");
+      message("formMessage","");
+    },1200);
+
+  } catch(error) {
+    message("formMessage",error.message,true);
+  } finally {
+    button.disabled=false;
+    button.textContent="เผยแพร่ประกาศ";
+  }
+});
+
+// ====================================
+// SEARCH AND FILTER
+// ====================================
+$("searchInput").addEventListener("input",renderItems);
+$("filterSelect").addEventListener("change",renderItems);
+
+function setFilter(value,button) {
+  $("filterSelect").value=value;
+  document.querySelectorAll(".nav").forEach(x=>x.classList.remove("active"));
+  button.classList.add("active");
+  renderItems();
+}
+
+$("navAll").addEventListener("click",()=>setFilter("all",$("navAll")));
+$("navLost").addEventListener("click",()=>setFilter("lost",$("navLost")));
+$("navFound").addEventListener("click",()=>setFilter("found",$("navFound")));
+
+// ====================================
+// CHECK LOGIN SESSION
+// ====================================
+db.auth.onAuthStateChange((event,session)=>{
+  updateAuth(session?.user||null);
+
+  if(session?.user) {
+    loadItems();
+  } else {
+    allItems=[];
+    $("itemsGrid").innerHTML='<div class="empty">เข้าสู่ระบบเพื่อดูประกาศ</div>';
+    $("totalCount").textContent="0";
+    $("lostCount").textContent="0";
+    $("foundCount").textContent="0";
+  }
+});
+
+// โหลด session เริ่มต้น
+db.auth.getSession().then(({data})=>{
+  updateAuth(data.session?.user||null);
+
+  if(data.session?.user) loadItems();
+});
+</script>
+</body>
+</html>
