@@ -1,4 +1,270 @@
 
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lost & Found | School Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:#090d18;
+  --panel:#111827;
+  --border:#253047;
+  --text:#f1f5ff;
+  --muted:#8995aa;
+  --purple:#8b5cf6;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:'Prompt',sans-serif;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:240px;background:#0d1423;padding:25px 18px;
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+}
+.brand{font-size:20px;font-weight:700;margin-bottom:45px}
+.brand span{color:#a78bfa}
+.menu-title{color:var(--muted);font-size:11px;margin:20px 10px}
+.nav{
+  display:block;width:100%;text-align:left;padding:13px;
+  border:0;border-radius:10px;background:none;color:#aab5ca;
+  margin:5px 0;
+}
+.nav.active,.nav:hover{background:#292344;color:white}
+.sidebar-bottom{margin-top:auto}
+.help{
+  padding:17px;background:linear-gradient(135deg,#202b48,#19172f);
+  border:1px solid #39345c;border-radius:14px;
+  font-size:12px;color:var(--muted);line-height:1.7;
+}
+.main{flex:1;min-width:0;padding:30px 5%;max-width:1500px;margin:auto}
+header,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:15px}
+h1{font-size:27px;margin:5px 0}
+h2{font-size:20px;margin:5px 0}
+p{color:var(--muted)}
+.eyebrow{font-size:10px;letter-spacing:2px;color:#8b9ab4}
+.account{font-size:12px;color:var(--muted);text-align:right}
+.auth,.panel,.stat,.card{
+  background:var(--panel);border:1px solid var(--border);border-radius:16px;
+}
+.auth{
+  padding:22px;display:grid;grid-template-columns:1fr 1fr;
+  gap:20px;margin:25px 0;
+}
+.fields{display:grid;gap:10px}
+input,select,textarea{
+  width:100%;padding:12px;background:#0b1220;color:white;
+  border:1px solid var(--border);border-radius:9px;outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--purple)}
+button.primary{
+  background:linear-gradient(110deg,#7c3aed,#4f73e8);
+  color:white;border:0;border-radius:9px;padding:12px 18px;
+}
+button.secondary{
+  background:#182237;color:white;border:1px solid var(--border);
+  border-radius:9px;padding:12px 18px;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:25px 0 35px}
+.stat{padding:18px}
+.stat span,.stat small{display:block;color:var(--muted);font-size:12px}
+.stat strong{display:block;font-size:30px;margin:8px 0}
+.toolbar{margin:30px 0 18px}
+.panel{padding:22px;margin-bottom:25px}
+form{display:grid;gap:10px}
+label{font-size:12px;color:#bac7db}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.card{overflow:hidden}
+.card img,.placeholder{width:100%;height:160px;object-fit:cover}
+.placeholder{
+  display:grid;place-items:center;font-size:40px;
+  background:linear-gradient(135deg,#1b2941,#282044);
+}
+.info{padding:15px}
+.info h3{font-size:16px;margin:10px 0}
+.info p{font-size:12px;line-height:1.7}
+.tag{display:inline-block;border-radius:20px;padding:5px 10px;font-size:10px}
+.lost{background:#7f1d1d55;color:#fca5a5}
+.found{background:#14532d55;color:#86efac}
+.empty{
+  text-align:center;color:var(--muted);padding:45px;
+  grid-column:1/-1;border:1px dashed var(--border);border-radius:12px;
+}
+.hidden{display:none!important}
+.message{font-size:12px;min-height:18px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:40px 0}
+@media(max-width:850px){
+ .sidebar{display:none}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .main{padding:22px 15px}
+ .auth{grid-template-columns:1fr}
+ .grid{grid-template-columns:1fr}
+ .stats{gap:8px}
+ .stat{padding:12px}
+ .stat strong{font-size:23px}
+ .stat span{font-size:10px}
+ h1{font-size:22px}
+ .toolbar{align-items:flex-end}
+ .toolbar h2{font-size:17px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar">
+  <div class="brand">Lost<span>&</span>Found</div>
+  <div class="menu-title">MENU</div>
+  <button class="nav active" id="navAll">◈ ภาพรวมทั้งหมด</button>
+  <button class="nav" id="navLost">⌕ ของหาย</button>
+  <button class="nav" id="navFound">✓ พบของ</button>
+
+  <div class="sidebar-bottom">
+    <div class="help">
+      💡 <strong>ช่วยกันตามหาของ</strong>
+      <p>พบสิ่งของที่ใครทำหาย อย่าลืมแจ้งประกาศเพื่อส่งคืนเจ้าของ</p>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+
+<header>
+  <div>
+    <div class="eyebrow">SCHOOL COMMUNITY</div>
+    <h1>ศูนย์แจ้งของหาย</h1>
+  </div>
+  <div class="account">
+    <div id="userEmail">ยังไม่ได้เข้าสู่ระบบ</div>
+    <button id="logoutBtn" class="secondary hidden">ออกจากระบบ</button>
+  </div>
+</header>
+
+<section id="authPanel" class="auth">
+  <div>
+    <div class="eyebrow">WELCOME TO SCHOOL PORTAL</div>
+    <h2>ยินดีต้อนรับ 👋</h2>
+    <p>เข้าสู่ระบบเพื่อแจ้งของหายหรือแจ้งพบของในโรงเรียน</p>
+  </div>
+
+  <div class="fields">
+    <input id="email" type="email" placeholder="อีเมล">
+    <input id="password" type="password" placeholder="รหัสผ่านอย่างน้อย 6 ตัว">
+    <div style="display:flex;gap:10px">
+      <button id="loginBtn" class="primary" style="flex:1">เข้าสู่ระบบ</button>
+      <button id="signupBtn" class="secondary" style="flex:1">สมัครสมาชิก</button>
+    </div>
+    <div id="authMessage" class="message"></div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stat">
+    <span>ประกาศทั้งหมด</span>
+    <strong id="totalCount">0</strong>
+    <small>รายการในระบบ</small>
+  </div>
+  <div class="stat">
+    <span>กำลังตามหาของ</span>
+    <strong id="lostCount">0</strong>
+    <small>รายการของหาย</small>
+  </div>
+  <div class="stat">
+    <span>พบสิ่งของแล้ว</span>
+    <strong id="foundCount">0</strong>
+    <small>รายการของที่พบ</small>
+  </div>
+</section>
+
+<section class="toolbar">
+  <div>
+    <div class="eyebrow">DISCOVER</div>
+    <h2>ประกาศล่าสุด</h2>
+  </div>
+  <button id="showFormBtn" class="primary">＋ แจ้งประกาศ</button>
+</section>
+
+<section id="reportPanel" class="panel hidden">
+  <h2>สร้างประกาศใหม่</h2>
+  <p>กรอกรายละเอียดสิ่งของให้ครบถ้วน</p>
+
+  <form id="reportForm">
+    <label>ชื่อสิ่งของ</label>
+    <input id="itemName" required maxlength="100" placeholder="เช่น กระเป๋าสตางค์สีดำ">
+
+    <label>ประเภทประกาศ</label>
+    <select id="itemStatus">
+      <option value="lost">ฉันทำของหาย</option>
+      <option value="found">ฉันพบสิ่งของ</option>
+    </select>
+
+    <label>หมวดหมู่</label>
+    <select id="category">
+      <option>อุปกรณ์การเรียน</option>
+      <option>กระเป๋าและเครื่องแต่งกาย</option>
+      <option>อุปกรณ์อิเล็กทรอนิกส์</option>
+      <option>ของใช้ส่วนตัว</option>
+      <option>อื่น ๆ</option>
+    </select>
+
+    <label>สถานที่</label>
+    <input id="itemLocation" required placeholder="เช่น อาคาร 2 ห้อง 305">
+
+    <label>รายละเอียดเพิ่มเติม</label>
+    <textarea id="itemDescription" rows="3" placeholder="รายละเอียด สี ลักษณะ หรือจุดสังเกต"></textarea>
+
+    <label>ช่องทางติดต่อ</label>
+    <input id="contact" placeholder="เช่น ติดต่อผ่านครูประจำชั้น">
+
+    <label>รูปภาพ (ไม่บังคับ)</label>
+    <input id="itemImage" type="file" accept="image/*">
+
+    <div style="display:flex;gap:10px">
+      <button type="submit" class="primary" id="submitBtn">เผยแพร่ประกาศ</button>
+      <button type="button" class="secondary" id="cancelBtn">ยกเลิก</button>
+    </div>
+    <div id="formMessage" class="message"></div>
+  </form>
+</section>
+
+<section class="toolbar">
+  <h2>รายการสิ่งของ</h2>
+</section>
+
+<section class="filters">
+  <input id="searchInput" placeholder="⌕ ค้นหาชื่อสิ่งของ หรือสถานที่...">
+  <select id="filterSelect">
+    <option value="all">ทั้งหมด</option>
+    <option value="lost">ของหาย</option>
+    <option value="found">พบของ</option>
+  </select>
+</section>
+
+<section id="itemsGrid" class="grid">
+  <div class="empty">กรุณาเข้าสู่ระบบเพื่อดูประกาศ</div>
+</section>
+
+<footer>Lost & Found School Portal © 2026</footer>
+
+</main>
+</div>
+
+<script>
+// ====================================
+// SUPABASE CONFIGURATION
+// ====================================
 const SUPABASE_URL = "https://eczeznuovpoldzmecali.supabase.co";
 const SUPABASE_KEY = "sb_publishable_PcVEObT6NieekZMiFMx6NQ_OYw9x2IE";
 
@@ -11,38 +277,36 @@ const $ = id => document.getElementById(id);
 
 function escapeHTML(value = "") {
   return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#039;"
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#039;"
   })[char]);
 }
 
-function showMessage(id, message, error = false) {
-  $(id).textContent = message;
+function message(id,text,error=false) {
+  $(id).textContent = text;
   $(id).style.color = error ? "#fca5a5" : "#86efac";
 }
 
-function setAuthUI(user) {
+function updateAuth(user) {
   currentUser = user;
-  $("authPanel").classList.toggle("hidden", !!user);
-  $("logoutBtn").classList.toggle("hidden", !user);
+  $("authPanel").classList.toggle("hidden",!!user);
+  $("logoutBtn").classList.toggle("hidden",!user);
   $("userEmail").textContent = user ? user.email : "ยังไม่ได้เข้าสู่ระบบ";
   $("showFormBtn").disabled = !user;
-  $("showFormBtn").style.opacity = user ? "1" : ".5";
 }
 
 async function loadItems() {
-  $("itemsGrid").innerHTML =
-    '<div class="empty-state">กำลังโหลดประกาศ...</div>';
+  $("itemsGrid").innerHTML = '<div class="empty">กำลังโหลด...</div>';
 
-  const { data, error } = await db
+  const {data,error} = await db
     .from("lost_items")
     .select("*")
-    .order("created_at", { ascending: false });
+    .order("created_at",{ascending:false});
 
-  if (error) {
-    $("itemsGrid").innerHTML =
-      '<div class="empty-state">โหลดข้อมูลไม่สำเร็จ กรุณาเข้าสู่ระบบใหม่</div>';
+  if(error) {
     console.error(error);
+    $("itemsGrid").innerHTML =
+      '<div class="empty">โหลดข้อมูลไม่สำเร็จ: '+escapeHTML(error.message)+'</div>';
     return;
   }
 
@@ -50,231 +314,223 @@ async function loadItems() {
 
   $("totalCount").textContent = allItems.length;
   $("lostCount").textContent =
-    allItems.filter(x => x.item_status === "lost").length;
+    allItems.filter(x=>x.item_status==="lost").length;
   $("foundCount").textContent =
-    allItems.filter(x => x.item_status === "found").length;
+    allItems.filter(x=>x.item_status==="found").length;
 
   renderItems();
 }
 
 function renderItems() {
-  const keyword = $("searchInput").value.trim().toLowerCase();
+  const keyword = $("searchInput").value.toLowerCase().trim();
   const filter = $("filterSelect").value;
 
-  const filtered = allItems.filter(item => {
-    const text = [
-      item.item_name, item.location,
-      item.description, item.category
+  const list = allItems.filter(item => {
+    const content = [
+      item.item_name,item.location,item.description,item.category
     ].join(" ").toLowerCase();
 
-    return text.includes(keyword) &&
-      (filter === "all" || item.item_status === filter);
+    return content.includes(keyword) &&
+      (filter==="all" || item.item_status===filter);
   });
 
-  if (!filtered.length) {
+  if(!list.length) {
     $("itemsGrid").innerHTML =
-      '<div class="empty-state">🔎 ไม่พบประกาศที่ค้นหา</div>';
+      '<div class="empty">🔎 ไม่พบประกาศที่ค้นหา</div>';
     return;
   }
 
-  $("itemsGrid").innerHTML = filtered.map(item => {
-    const status = item.item_status === "found" ? "found" : "lost";
-    const statusText = status === "found" ? "พบของแล้ว" : "กำลังตามหา";
-    const image = item.image_url
-      ? `<img class="item-image" src="${escapeHTML(item.image_url)}" alt="รูปสิ่งของ">`
-      : '<div class="image-placeholder">📦</div>';
-
+  $("itemsGrid").innerHTML = list.map(item => {
+    const isFound = item.item_status==="found";
     const date = item.created_at
       ? new Date(item.created_at).toLocaleDateString("th-TH")
       : "";
 
+    const image = item.image_url
+      ? `<img src="${escapeHTML(item.image_url)}" alt="รูปสิ่งของ">`
+      : '<div class="placeholder">📦</div>';
+
     return `
-      <article class="item-card">
+      <article class="card">
         ${image}
-        <div class="item-info">
-          <span class="status ${status}">${statusText}</span>
+        <div class="info">
+          <span class="tag ${isFound?"found":"lost"}">
+            ${isFound?"พบของแล้ว":"กำลังตามหา"}
+          </span>
           <h3>${escapeHTML(item.item_name)}</h3>
-          <div class="item-meta">${escapeHTML(item.category || "อื่น ๆ")}</div>
-          <p>📍 ${escapeHTML(item.location || "ไม่ระบุสถานที่")}</p>
-          <p>${escapeHTML(item.description || "ไม่มีรายละเอียดเพิ่มเติม")}</p>
-          <div class="item-contact">
-            <p>☎ ${escapeHTML(item.contact || "ติดต่อผู้ประกาศผ่านโรงเรียน")}</p>
-            <div class="item-meta">วันที่ประกาศ ${date}</div>
-          </div>
+          <p>หมวดหมู่: ${escapeHTML(item.category||"อื่น ๆ")}</p>
+          <p>📍 ${escapeHTML(item.location||"ไม่ระบุ")}</p>
+          <p>${escapeHTML(item.description||"ไม่มีรายละเอียด")}</p>
+          <p>☎ ${escapeHTML(item.contact||"ไม่ระบุช่องทางติดต่อ")}</p>
+          <small style="color:#8995aa">วันที่ ${date}</small>
         </div>
       </article>`;
   }).join("");
 }
 
 // สมัครสมาชิก
-$("signupBtn").addEventListener("click", async () => {
-  const email = $("email").value.trim();
-  const password = $("password").value;
+$("signupBtn").addEventListener("click",async()=>{
+  const email=$("email").value.trim();
+  const password=$("password").value;
 
-  if (!email || password.length < 6) {
-    showMessage("authMessage", "กรอกอีเมลและรหัสผ่านอย่างน้อย 6 ตัว", true);
+  if(!email || password.length<6) {
+    message("authMessage","กรุณากรอกอีเมลและรหัสผ่านอย่างน้อย 6 ตัว",true);
     return;
   }
 
-  const { data, error } = await db.auth.signUp({ email, password });
+  const {data,error}=await db.auth.signUp({email,password});
 
-  if (error) {
-    showMessage("authMessage", error.message, true);
+  if(error) {
+    message("authMessage",error.message,true);
     return;
   }
 
-  showMessage(
-    "authMessage",
+  message("authMessage",
     data.session
-      ? "สมัครสำเร็จ กำลังเข้าสู่ระบบ..."
-      : "สมัครสำเร็จ! กรุณาตรวจอีเมลเพื่อยืนยันบัญชี"
-  );
+      ?"สมัครสำเร็จ กำลังเข้าสู่ระบบ"
+      :"สมัครสำเร็จ กรุณาตรวจอีเมลเพื่อยืนยันบัญชี");
 });
 
 // เข้าสู่ระบบ
-$("loginBtn").addEventListener("click", async () => {
-  const email = $("email").value.trim();
-  const password = $("password").value;
+$("loginBtn").addEventListener("click",async()=>{
+  const email=$("email").value.trim();
+  const password=$("password").value;
 
-  if (!email || !password) {
-    showMessage("authMessage", "กรุณากรอกอีเมลและรหัสผ่าน", true);
+  if(!email || !password) {
+    message("authMessage","กรุณากรอกอีเมลและรหัสผ่าน",true);
     return;
   }
 
-  const { error } = await db.auth.signInWithPassword({
-    email, password
-  });
+  const {error}=await db.auth.signInWithPassword({email,password});
 
-  if (error) showMessage("authMessage", error.message, true);
+  if(error) message("authMessage",error.message,true);
 });
 
 // ออกจากระบบ
-$("logoutBtn").addEventListener("click", async () => {
-  const { error } = await db.auth.signOut();
-  if (error) alert(error.message);
+$("logoutBtn").addEventListener("click",async()=>{
+  const {error}=await db.auth.signOut();
+  if(error) alert(error.message);
 });
 
-// เปิดและปิดฟอร์ม
-$("showFormBtn").addEventListener("click", () => {
-  if (!currentUser) {
+// เปิดฟอร์ม
+$("showFormBtn").addEventListener("click",()=>{
+  if(!currentUser) {
     alert("กรุณาเข้าสู่ระบบก่อน");
     return;
   }
+
   $("reportPanel").classList.remove("hidden");
-  $("reportPanel").scrollIntoView({ behavior: "smooth" });
+  $("reportPanel").scrollIntoView({behavior:"smooth"});
 });
 
-$("cancelBtn").addEventListener("click", () => {
+$("cancelBtn").addEventListener("click",()=>{
   $("reportPanel").classList.add("hidden");
 });
 
 // ส่งประกาศ
-$("reportForm").addEventListener("submit", async event => {
+$("reportForm").addEventListener("submit",async event=>{
   event.preventDefault();
 
-  if (!currentUser) {
-    showMessage("formMessage", "กรุณาเข้าสู่ระบบก่อน", true);
+  if(!currentUser) {
+    message("formMessage","กรุณาเข้าสู่ระบบก่อน",true);
     return;
   }
 
-  const button = $("submitBtn");
-  button.disabled = true;
-  button.textContent = "กำลังบันทึก...";
+  const button=$("submitBtn");
+  button.disabled=true;
+  button.textContent="กำลังบันทึก...";
 
   try {
-    let imageURL = null;
-    const file = $("itemImage").files[0];
+    let imageURL=null;
+    const file=$("itemImage").files[0];
 
-    if (file) {
-      if (!file.type.startsWith("image/")) {
+    if(file) {
+      if(!file.type.startsWith("image/"))
         throw new Error("กรุณาเลือกไฟล์รูปภาพ");
-      }
-      if (file.size > 5 * 1024 * 1024) {
+
+      if(file.size>5*1024*1024)
         throw new Error("รูปภาพต้องมีขนาดไม่เกิน 5 MB");
-      }
 
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const filePath = `${currentUser.id}/${Date.now()}-${safeName}`;
+      const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+      const path=`${currentUser.id}/${Date.now()}-${safeName}`;
 
-      const { error: uploadError } = await db.storage
+      const {error:uploadError}=await db.storage
         .from("lost-images")
-        .upload(filePath, file);
+        .upload(path,file);
 
-      if (uploadError) throw uploadError;
+      if(uploadError) throw uploadError;
 
-      const { data } = db.storage
-        .from("lost-images")
-        .getPublicUrl(filePath);
-
-      imageURL = data.publicUrl;
+      const {data}=db.storage.from("lost-images").getPublicUrl(path);
+      imageURL=data.publicUrl;
     }
 
-    const record = {
-      user_id: currentUser.id,
-      item_name: $("itemName").value.trim(),
-      item_status: $("itemStatus").value,
-      category: $("category").value,
-      location: $("itemLocation").value.trim(),
-      description: $("itemDescription").value.trim(),
-      contact: $("contact").value.trim(),
-      image_url: imageURL
+    const record={
+      user_id:currentUser.id,
+      item_name:$("itemName").value.trim(),
+      item_status:$("itemStatus").value,
+      category:$("category").value,
+      location:$("itemLocation").value.trim(),
+      description:$("itemDescription").value.trim(),
+      contact:$("contact").value.trim(),
+      image_url:imageURL
     };
 
-    const { error } = await db.from("lost_items").insert(record);
+    const {error}=await db.from("lost_items").insert(record);
 
-    if (error) throw error;
+    if(error) throw error;
 
-    showMessage("formMessage", "เผยแพร่ประกาศสำเร็จ!");
+    message("formMessage","เผยแพร่ประกาศสำเร็จ!");
     $("reportForm").reset();
 
     await loadItems();
 
-    setTimeout(() => {
+    setTimeout(()=>{
       $("reportPanel").classList.add("hidden");
-      showMessage("formMessage", "");
-    }, 1200);
+      message("formMessage","");
+    },1200);
 
-  } catch (error) {
-    showMessage("formMessage", error.message, true);
+  } catch(error) {
+    message("formMessage",error.message,true);
   } finally {
-    button.disabled = false;
-    button.textContent = "เผยแพร่ประกาศ";
+    button.disabled=false;
+    button.textContent="เผยแพร่ประกาศ";
   }
 });
 
-// ค้นหาและกรอง
-$("searchInput").addEventListener("input", renderItems);
-$("filterSelect").addEventListener("change", renderItems);
+// ค้นหา
+$("searchInput").addEventListener("input",renderItems);
+$("filterSelect").addEventListener("change",renderItems);
 
-function setFilter(value, button) {
-  $("filterSelect").value = value;
-  document.querySelectorAll(".nav-item")
-    .forEach(el => el.classList.remove("active"));
+// เมนู
+function setFilter(value,button) {
+  $("filterSelect").value=value;
+  document.querySelectorAll(".nav").forEach(x=>x.classList.remove("active"));
   button.classList.add("active");
   renderItems();
 }
 
-$("navAll").addEventListener("click", () => setFilter("all", $("navAll")));
-$("navLost").addEventListener("click", () => setFilter("lost", $("navLost")));
-$("navFound").addEventListener("click", () => setFilter("found", $("navFound")));
+$("navAll").addEventListener("click",()=>setFilter("all",$("navAll")));
+$("navLost").addEventListener("click",()=>setFilter("lost",$("navLost")));
+$("navFound").addEventListener("click",()=>setFilter("found",$("navFound")));
 
-// ตรวจสอบสถานะสมาชิก
-db.auth.onAuthStateChange((event, session) => {
-  setAuthUI(session?.user || null);
-  if (session?.user) {
-    loadItems();
-  } else {
-    allItems = [];
-    $("itemsGrid").innerHTML =
-      '<div class="empty-state">เข้าสู่ระบบเพื่อดูประกาศของโรงเรียน</div>';
-    $("totalCount").textContent = "0";
-    $("lostCount").textContent = "0";
-    $("foundCount").textContent = "0";
+// ตรวจสอบ session
+db.auth.onAuthStateChange((event,session)=>{
+  updateAuth(session?.user||null);
+  if(session?.user) loadItems();
+  else {
+    allItems=[];
+    $("itemsGrid").innerHTML='<div class="empty">เข้าสู่ระบบเพื่อดูประกาศ</div>';
+    $("totalCount").textContent="0";
+    $("lostCount").textContent="0";
+    $("foundCount").textContent="0";
   }
 });
 
-// โหลดสถานะเริ่มต้น
-db.auth.getSession().then(({ data }) => {
-  setAuthUI(data.session?.user || null);
-  if (data.session?.user) loadItems();
+// โหลด session เริ่มต้น
+db.auth.getSession().then(({data})=>{
+  updateAuth(data.session?.user||null);
+  if(data.session?.user) loadItems();
 });
+</script>
+</body>
+</html>
